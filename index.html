@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Glow Beauty Store - Discover curated luxury makeup, skincare, haircare, fragrances, bath &amp; body, beauty tools, and personal care.">
+  <title>Glow Beauty Store | Luxury Makeup, Skincare &amp; Beauty Destination</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="/src/styles/style.css">
+  <link rel="stylesheet" href="/src/styles/responsive.css">
+</head>
+<body id="home">
+
+  <!-- 1. Top Announcement Bar -->
+  <aside class="announcement-bar" role="complementary" aria-label="Special Offers">
+    <span id="announcementBannerText">🌸 GRAND GLOW SALE: Flat 20% OFF with code GLOW20 | Free Delivery over ₹499</span>
+  </aside>
+
+  <!-- 2. Sticky Flipkart-Inspired Header + Category Nav Strip -->
+  <header class="main-header" role="banner">
+    <div class="container">
+      <nav class="navbar" role="navigation" aria-label="Main Navigation">
+        <a href="#home" class="brand-logo" aria-label="Glow Beauty Store Home">
+          <span class="brand-logo-main"><span class="brand-sparkle">✦</span> Glow Beauty</span>
+          <span class="brand-logo-sub">Luxury Cosmetics &amp; Care</span>
+        </a>
+
+        <div class="search-container">
+          <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            type="search"
+            id="navbarSearch"
+            class="search-input"
+            placeholder="Search for lipsticks, serums, perfumes, brands..."
+            aria-label="Search beauty products"
+            autocomplete="off"
+          >
+          <div id="searchSuggestionsBox" class="search-suggestions-box hidden" role="listbox" aria-label="Search suggestions"></div>
+        </div>
+
+        <div class="header-actions">
+          <button type="button" class="wishlist-trigger-btn icon-pill-btn" aria-label="Open Wishlist">
+            <span>♥</span>
+            <span>Wishlist</span>
+            <span class="wishlist-badge hidden">0</span>
+          </button>
+
+          <div id="guestAuthControls" class="user-account-controls">
+            <button type="button" class="btn-auth-link btn-auth-login open-login-btn">Login</button>
+            <button type="button" class="btn-auth-link btn-auth-register open-register-btn">Register</button>
+          </div>
+
+          <div id="userAccountControls" class="user-account-controls hidden">
+            <button type="button" id="userGreetingText" class="user-greeting-pill open-profile-btn">Hi, Beauty</button>
+            <button type="button" class="btn-orders-link open-addresses-btn">Addresses</button>
+            <button type="button" class="btn-orders-link open-orders-btn">Orders</button>
+            <button type="button" class="btn-logout-link logout-action-btn">Logout</button>
+          </div>
+
+          <button type="button" class="cart-trigger-btn" aria-label="Open Cart Bag">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <path d="M16 10a4 4 0 0 1-8 0"></path>
+            </svg>
+            <span>Bag</span>
+            <span class="cart-badge hidden">0</span>
+          </button>
+
+          <button type="button" id="hamburgerBtn" class="hamburger-btn" aria-label="Toggle navigation menu">
+            <span class="hamburger-line"></span>
+            <span class="hamburger-line"></span>
+            <span class="hamburger-line"></span>
+          </button>
+        </div>
+      </nav>
+    </div>
+
+    <!-- Category Navigation Strip -->
+    <div class="category-nav-strip" aria-label="Shop Categories">
+      <div class="container">
+        <div id="topCategoryNav" class="cat-nav-inner"></div>
+      </div>
+    </div>
+
+    <!-- Mobile Search Strip -->
+    <div class="mobile-search-bar">
+      <div class="search-container-mobile">
+        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="search" id="mobileSearchInput" class="search-input" placeholder="Search lipsticks, skincare, brands..." aria-label="Search products on mobile" />
+      </div>
+    </div>
+
+    <!-- Mobile Slide Navigation -->
+    <div id="mobileNavMenu" class="mobile-nav-menu" aria-hidden="true">
+      <ul class="nav-links" style="display:flex;flex-direction:column;gap:8px;list-style:none;">
+        <li><a href="#home" class="nav-link mobile-nav-link">Home</a></li>
+        <li><a href="#categories" class="nav-link mobile-nav-link">Categories</a></li>
+        <li><a href="#trendingShelf" class="nav-link mobile-nav-link">Trending Now</a></li>
+        <li><a href="#products" class="nav-link mobile-nav-link">All Products</a></li>
+        <li><a href="#deals" class="nav-link mobile-nav-link">Offers &amp; Coupons</a></li>
+      </ul>
+      <div class="mobile-quick-row">
+        <button type="button" class="wishlist-trigger-btn icon-pill-btn mobile-nav-link">
+          <span>♥ Wishlist</span>
+          <span class="wishlist-badge hidden">0</span>
+        </button>
+      </div>
+      <div id="mobileGuestAuthControls" class="header-actions">
+        <button type="button" class="btn-auth-link btn-auth-login open-login-btn mobile-nav-link">Login to Account</button>
+        <button type="button" class="btn-auth-link btn-auth-register open-register-btn mobile-nav-link">Create an Account</button>
+      </div>
+      <div id="mobileUserAccountControls" class="header-actions hidden">
+        <span id="mobileUserGreetingText" class="user-greeting-pill" style="text-align:center;">Signed in</span>
+        <button type="button" class="btn-auth-link btn-auth-login open-profile-btn mobile-nav-link">Profile</button>
+        <button type="button" class="btn-auth-link btn-auth-login open-addresses-btn mobile-nav-link">Address Book</button>
+        <button type="button" class="btn-auth-link btn-auth-login open-orders-btn mobile-nav-link">My Orders</button>
+        <button type="button" class="btn-auth-link btn-logout-link logout-action-btn mobile-nav-link">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main role="main">
+    <!-- 3. Hero Promotional Banner -->
+    <section class="hero-section" aria-labelledby="heroTitle">
+      <div class="container">
+        <div class="hero-grid">
+          <div class="hero-content">
+            <div class="hero-badge">✨ Festive Beauty Gala</div>
+            <h1 id="heroTitle" class="hero-title">
+              Unleash Your Inner <span>Radiance</span>
+            </h1>
+            <p class="hero-subtitle">
+              Discover curated luxury makeup, clinical skincare actives, botanical haircare, signature fragrances, bath &amp; body rituals, and precision beauty tools.
+            </p>
+
+            <div class="hero-actions">
+              <a href="#products" class="btn-primary">
+                Shop Bestsellers
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                  <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+              </a>
+              <a href="#deals" class="btn-secondary">Explore Offers</a>
+            </div>
+
+            <div class="hero-perks">
+              <div class="hero-perk-item">
+                <span class="hero-perk-icon">✓</span> 100% Authentic Brands
+              </div>
+              <div class="hero-perk-item">
+                <span class="hero-perk-icon">✓</span> Smart PIN &amp; Map Delivery
+              </div>
+              <div class="hero-perk-item">
+                <span class="hero-perk-icon">✓</span> Email OTP Secured Checkout
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-visual">
+            <div class="hero-image-card">
+              <img
+                src="https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=1000&q=80"
+                alt="Glow Beauty Luxe Makeup Collection"
+                class="hero-main-img"
+              >
+              <div class="hero-offer-floating-tag">
+                <div class="hero-offer-title">Glow Luxe Special</div>
+                <div class="hero-offer-sub">Up to 40% Off Top Brands</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Shop By Category (Dynamic 7 Categories) -->
+    <section id="categories" class="section-padding">
+      <div class="container">
+        <div class="section-header-row">
+          <div>
+            <span class="section-subtitle">Curated Departments</span>
+            <h2 class="section-title">Shop by Category</h2>
+          </div>
+          <a href="#products" class="btn-secondary" style="padding:8px 16px;font-size:0.84rem;" onclick="applyFilters('all')">View All Catalog</a>
+        </div>
+
+        <div id="categoriesGrid" class="categories-grid"></div>
+      </div>
+    </section>
+
+    <!-- 5. Mid-Page Coupon & Promo Banner -->
+    <section id="deals" style="padding-bottom: 18px;">
+      <div class="container">
+        <div class="promo-banner-card">
+          <div>
+            <span class="promo-tag">Exclusive Online Offer</span>
+            <h2 class="promo-banner-title">The Glow Luxe Edit: Save Extra in Your Bag</h2>
+            <p style="color: var(--color-text-muted); font-size: 0.94rem;">
+              Use coupon <strong>GLOW20</strong> (20% off orders ₹999+) or <strong>BEAUTY10</strong> (10% off orders ₹499+) directly in your Shopping Bag!
+            </p>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+            <span class="promo-coupon-badge">CODE: GLOW20</span>
+            <a href="#products" class="btn-primary">Shop Now</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Flipkart-Style Curated Merchandising Shelves -->
+    <section class="section-padding" style="padding-top: 20px;">
+      <div class="container">
+        <!-- Shelf 1: Trending Now -->
+        <div id="trendingShelf" class="shelf-block">
+          <div class="section-header-row">
+            <div>
+              <span class="section-subtitle">Most Loved Right Now</span>
+              <h2 class="section-title">Trending Beauty Picks</h2>
+            </div>
+            <button type="button" class="btn-secondary" style="padding:7px 14px;font-size:0.82rem;" onclick="applyFilters('trending')">See All Trending</button>
+          </div>
+          <div id="trendingProductsGrid" class="products-grid"></div>
+        </div>
+
+        <!-- Shelf 2: Best Sellers -->
+        <div id="bestsellerShelf" class="shelf-block">
+          <div class="section-header-row">
+            <div>
+              <span class="section-subtitle">Customer Favorites</span>
+              <h2 class="section-title">Best Sellers</h2>
+            </div>
+            <button type="button" class="btn-secondary" style="padding:7px 14px;font-size:0.82rem;" onclick="applyFilters('bestseller')">See All Best Sellers</button>
+          </div>
+          <div id="bestSellersGrid" class="products-grid"></div>
+        </div>
+
+        <!-- Shelf 3: New Arrivals -->
+        <div id="newArrivalsShelf" class="shelf-block">
+          <div class="section-header-row">
+            <div>
+              <span class="section-subtitle">Fresh Drops</span>
+              <h2 class="section-title">New Arrivals</h2>
+            </div>
+            <button type="button" class="btn-secondary" style="padding:7px 14px;font-size:0.82rem;" onclick="applyFilters('all')">Browse New Catalog</button>
+          </div>
+          <div id="newArrivalsGrid" class="products-grid"></div>
+        </div>
+
+        <!-- Shelf 4: Recommended For You -->
+        <div id="recommendedShelf" class="shelf-block" style="margin-bottom: 0;">
+          <div class="section-header-row">
+            <div>
+              <span class="section-subtitle">Top Rated</span>
+              <h2 class="section-title">Recommended For You</h2>
+            </div>
+          </div>
+          <div id="recommendedProductsGrid" class="products-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Complete Catalog with Filters & Price Sorting -->
+    <section id="products" class="section-padding products-section">
+      <div class="container">
+        <div class="section-header-row">
+          <div>
+            <span class="section-subtitle">Complete Collection</span>
+            <h2 class="section-title">Explore All Beauty &amp; Care</h2>
+          </div>
+          <span id="backendStatusPill" class="backend-status-pill">Connecting...</span>
+        </div>
+
+        <div class="products-filter-bar">
+          <div id="catalogFilterTabs" class="filter-tabs" role="tablist"></div>
+
+          <div class="products-controls-right">
+            <select id="brandFilterSelect" class="filter-select" aria-label="Filter by Brand">
+              <option value="all">All Brands</option>
+            </select>
+            <select id="ratingFilterSelect" class="filter-select" aria-label="Filter by Minimum Rating">
+              <option value="all">Any Rating</option>
+              <option value="4.5">4.5★ &amp; above</option>
+              <option value="4">4.0★ &amp; above</option>
+            </select>
+            <select id="priceFilterSelect" class="filter-select" aria-label="Filter by Price">
+              <option value="all">Any Price</option>
+              <option value="under-500">Under ₹500</option>
+              <option value="500-1500">₹500 – ₹1,500</option>
+              <option value="above-1500">Above ₹1,500</option>
+            </select>
+            <select id="productSortSelect" class="filter-select" aria-label="Sort Products">
+              <option value="featured">Sort: Featured</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="rating-desc">Highest Rated</option>
+              <option value="discount-desc">Biggest Discount</option>
+            </select>
+            <div id="productsCount" class="products-count">Loading...</div>
+          </div>
+        </div>
+
+        <div id="productsGrid" class="products-grid" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- 8. Trust Pillars -->
+    <section class="trust-section">
+      <div class="container">
+        <div class="trust-grid">
+          <div class="trust-item">
+            <div class="trust-icon-box">🏷️</div>
+            <div>
+              <h4>100% Authentic</h4>
+              <p>Sourced direct from verified beauty houses</p>
+            </div>
+          </div>
+          <div class="trust-item">
+            <div class="trust-icon-box">🚚</div>
+            <div>
+              <h4>Free Delivery</h4>
+              <p>Complimentary shipping on orders over ₹499</p>
+            </div>
+          </div>
+          <div class="trust-item">
+            <div class="trust-icon-box">🔄</div>
+            <div>
+              <h4>Easy 15-Day Return</h4>
+              <p>Seamless doorstep exchange &amp; refunds</p>
+            </div>
+          </div>
+          <div class="trust-item">
+            <div class="trust-icon-box">🔒</div>
+            <div>
+              <h4>OTP Protected Orders</h4>
+              <p>Email verification for every transaction</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. Newsletter Subscription -->
+    <section class="newsletter-section">
+      <div class="container">
+        <div class="newsletter-card">
+          <h3>Join the Glow Beauty Club</h3>
+          <p>Subscribe to receive new product drops, exclusive discount codes, and skincare guides.</p>
+          <form id="newsletterForm" class="newsletter-form">
+            <input
+              type="email"
+              id="newsletterEmail"
+              class="newsletter-input"
+              placeholder="Enter your email address"
+              required
+            >
+            <button type="submit" class="btn-primary">Subscribe</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 10. Footer -->
+  <footer class="main-footer" role="contentinfo">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <h3>✦ Glow Beauty Store</h3>
+          <p>
+            Your premier destination for authentic makeup, skincare formulations, haircare treatments, bath &amp; body essentials, beauty tools, and fragrances.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Departments</h4>
+          <ul class="footer-links">
+            <li><a href="#products" onclick="applyFilters('makeup')">Makeup</a></li>
+            <li><a href="#products" onclick="applyFilters('skincare')">Skincare</a></li>
+            <li><a href="#products" onclick="applyFilters('haircare')">Haircare</a></li>
+            <li><a href="#products" onclick="applyFilters('fragrances')">Fragrances</a></li>
+            <li><a href="#products" onclick="applyFilters('bath-and-body')">Bath &amp; Body</a></li>
+            <li><a href="#products" onclick="applyFilters('beauty-tools')">Beauty Tools</a></li>
+            <li><a href="#products" onclick="applyFilters('personal-care')">Personal Care</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Customer Care</h4>
+          <ul class="footer-links">
+            <li><a href="#home" class="open-orders-btn">Track Order</a></li>
+            <li><a href="#home" class="open-addresses-btn">Address Book &amp; Map</a></li>
+            <li><a href="#home" class="open-profile-btn">My Profile</a></li>
+            <li><a href="admin.html">Administrator Portal</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Security &amp; Promise</h4>
+          <p style="font-size:0.85rem;color:#a8a29e;line-height:1.55;">
+            Email OTP verification for accounts and checkout, single-use reset tokens, and live order tracking notifications.
+          </p>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>&copy; 2026 Glow Beauty Store. All rights reserved.</div>
+        <div>Privacy | Terms | Authenticity Guarantee</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 11. Cart Slide-Over Drawer (with Address Book & Live Coupon Validation) -->
+  <div id="cartOverlay" class="drawer-overlay" aria-hidden="true"></div>
+  <aside id="cartDrawer" class="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cartDrawerTitle">
+    <div class="cart-drawer-header">
+      <h3 id="cartDrawerTitle" class="cart-drawer-title">
+        <span>Shopping Bag</span>
+        <span id="cartDrawerCount" class="cart-drawer-count">(0 items)</span>
+      </h3>
+      <button type="button" id="closeCartDrawer" class="close-drawer-btn" aria-label="Close Shopping Bag">&times;</button>
+    </div>
+
+    <div id="cartDrawerItems" class="cart-drawer-items"></div>
+
+    <div id="cartEmptyState" class="cart-empty-state" style="display: none;">
+      <div class="empty-bag-icon">🛍️</div>
+      <h4>Your Bag is Empty</h4>
+      <p>Explore our makeup and skincare collections to fill your bag with glow!</p>
+      <button type="button" id="continueShoppingBtn" class="btn-primary">Start Shopping</button>
+    </div>
+
+    <div id="cartDrawerFooter" class="cart-drawer-footer">
+      <div id="checkoutAddressSelector" class="checkout-address-selector"></div>
+
+      <!-- Coupon Application Bar -->
+      <div class="coupon-apply-row">
+        <input
+          type="text"
+          id="checkoutCouponInput"
+          class="form-input"
+          placeholder="Coupon code (try GLOW20)"
+          style="padding:7px 10px;font-size:0.82rem;text-transform:uppercase;"
+        >
+        <button type="button" id="applyCouponBtn" class="btn-secondary" style="padding:7px 14px;font-size:0.8rem;">Apply</button>
+        <button type="button" id="removeCouponBtn" class="btn-logout-link hidden" style="padding:7px 10px;font-size:0.78rem;">Remove</button>
+      </div>
+
+      <div class="cart-summary-row">
+        <span>Total MRP</span>
+        <span id="cartMrpAmount">₹0</span>
+      </div>
+      <div class="cart-summary-row">
+        <span>Product Discount</span>
+        <span id="cartDiscountAmount" style="color: var(--color-success); font-weight: 600;">-₹0</span>
+      </div>
+      <div id="cartCouponRow" class="cart-summary-row hidden">
+        <span>Coupon (<strong id="cartCouponCodeLabel"></strong>)</span>
+        <span id="cartCouponDiscountAmount" style="color: var(--color-success); font-weight: 600;">-₹0</span>
+      </div>
+      <div class="cart-summary-row">
+        <span>Bag Subtotal</span>
+        <span id="cartSubtotalAmount">₹0</span>
+      </div>
+      <div class="cart-summary-row">
+        <span>Delivery Charges</span>
+        <span id="cartDeliveryAmount" style="font-weight: 600;">FREE</span>
+      </div>
+      <div id="cartSavingsAmount" class="cart-savings-pill"></div>
+      <div class="cart-summary-row total">
+        <span>Final Amount</span>
+        <span id="cartGrandTotalAmount">₹0</span>
+      </div>
+      <button type="button" id="cartCheckoutBtn" class="btn-checkout">
+        Place Order &amp; Verify OTP
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- 12. Wishlist Slide-Over Drawer -->
+  <div id="wishlistOverlay" class="drawer-overlay" aria-hidden="true"></div>
+  <aside id="wishlistDrawer" class="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="wishlistDrawerTitle">
+    <div class="cart-drawer-header">
+      <h3 id="wishlistDrawerTitle" class="cart-drawer-title">
+        <span>My Wishlist</span>
+      </h3>
+      <button type="button" id="closeWishlistDrawer" class="close-drawer-btn" aria-label="Close Wishlist">&times;</button>
+    </div>
+    <div id="wishlistDrawerItems" class="cart-drawer-items"></div>
+  </aside>
+
+  <!-- 13. Customer Authentication Modal (Login, Register, OTP, Forgot & Reset Password) -->
+  <div id="authOverlay" class="modal-overlay" aria-hidden="true"></div>
+  <div id="authModal" class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="authBrandTitle">
+    <div class="auth-modal-header">
+      <button type="button" id="closeAuthModal" class="close-modal-btn" aria-label="Close modal">&times;</button>
+      <div id="authBrandTitle" class="auth-brand-logo">✦ Glow Beauty</div>
+      <div id="authTabsBar" class="auth-tabs" role="tablist">
+        <button id="authTabLogin" class="auth-tab active" role="tab">Login</button>
+        <button id="authTabRegister" class="auth-tab" role="tab">Register</button>
+      </div>
+    </div>
+
+    <div class="auth-modal-body">
+      <div id="authAlertBox" class="inline-alert hidden" role="alert"></div>
+
+      <!-- Login Form -->
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="loginEmail" class="form-label">Email Address</label>
+          <input type="email" id="loginEmail" class="form-input" placeholder="e.g. priya@glow.com" required>
+        </div>
+        <div class="form-group">
+          <label for="loginPassword" class="form-label">Password</label>
+          <input type="password" id="loginPassword" class="form-input" placeholder="Enter your password" required>
+        </div>
+        <div class="form-options-row">
+          <label><input type="checkbox" checked> Remember me</label>
+          <a href="#" id="openForgotPasswordLink">Forgot password?</a>
+        </div>
+        <button type="submit" id="loginSubmitBtn" class="btn-auth-submit">Sign In to Glow</button>
+        <p class="auth-switch-text">New to Glow Beauty? <a href="#" id="switchRegisterLink">Create an account</a></p>
+        <p class="auth-switch-text" style="margin-top:8px;font-size:0.78rem;">
+          Store Administrator? <a href="admin.html">Go to Admin Login</a>
+        </p>
+      </form>
+
+      <!-- Register Form -->
+      <form id="registerForm" class="hidden">
+        <div class="form-group">
+          <label for="regName" class="form-label">Full Name *</label>
+          <input type="text" id="regName" class="form-input" placeholder="e.g. Priya Sharma" minlength="2" required>
+        </div>
+        <div class="form-group">
+          <label for="regEmail" class="form-label">Email Address *</label>
+          <input type="email" id="regEmail" class="form-input" placeholder="e.g. priya@glow.com" required>
+        </div>
+        <div class="form-group">
+          <label for="regPhone" class="form-label">Mobile Number (India) *</label>
+          <div class="mobile-input-group">
+            <span class="country-code-prefix">+91</span>
+            <input
+              type="tel"
+              id="regPhone"
+              class="form-input mobile-digits-input"
+              inputmode="numeric"
+              maxlength="10"
+              placeholder="10-digit mobile number"
+              required
+            >
+          </div>
+          <span id="regPhoneError" class="field-error-text"></span>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="regPassword" class="form-label">Password *</label>
+            <input type="password" id="regPassword" class="form-input" placeholder="Min 6 characters" minlength="6" required>
+          </div>
+          <div class="form-group">
+            <label for="regConfirmPassword" class="form-label">Confirm Password *</label>
+            <input type="password" id="regConfirmPassword" class="form-input" placeholder="Re-enter password" minlength="6" required>
+          </div>
+        </div>
+        <span id="regPasswordError" class="field-error-text" style="margin-bottom:8px;"></span>
+        <button type="submit" id="registerSubmitBtn" class="btn-auth-submit">Register &amp; Send Email OTP</button>
+        <p class="auth-switch-text">Already have an account? <a href="#" id="switchLoginLink">Sign In</a></p>
+      </form>
+
+      <!-- Email OTP Verification Form -->
+      <form id="verifyOtpForm" class="hidden">
+        <div class="otp-info-banner">
+          <div class="otp-badge-title">Email Verification Required</div>
+          <p>Enter the 6-digit OTP sent to <strong id="otpTargetEmailText">your email</strong>.</p>
+        </div>
+        <div class="form-group">
+          <label for="verifyOtpCodeInput" class="form-label">6-Digit Verification OTP *</label>
+          <input
+            type="text"
+            id="verifyOtpCodeInput"
+            class="form-input otp-code-input"
+            inputmode="numeric"
+            maxlength="6"
+            placeholder="000000"
+            required
+          >
+        </div>
+        <button type="submit" id="verifyOtpSubmitBtn" class="btn-auth-submit">Verify Email &amp; Continue</button>
+        <div class="otp-resend-row">
+          <button type="button" id="resendRegOtpBtn" class="btn-link-inline">Resend OTP</button>
+          <span id="regOtpCooldownText" class="otp-cooldown-label"></span>
+        </div>
+        <p class="auth-switch-text" style="margin-top:12px;">
+          <a href="#" id="backToLoginFromOtp">Back to Login</a>
+        </p>
+      </form>
+
+      <!-- Forgot Password Form -->
+      <form id="forgotPasswordForm" class="hidden">
+        <div class="otp-info-banner">
+          <div class="otp-badge-title">Forgot Password</div>
+          <p>Enter your registered email address to receive a secure, single-use password reset link.</p>
+        </div>
+        <div class="form-group">
+          <label for="forgotEmailInput" class="form-label">Registered Email Address *</label>
+          <input type="email" id="forgotEmailInput" class="form-input" placeholder="e.g. priya@glow.com" required>
+        </div>
+        <button type="submit" id="forgotSubmitBtn" class="btn-auth-submit">Send Password Reset Link</button>
+        <p class="auth-switch-text">
+          Remembered your password? <a href="#" id="backToLoginFromForgot">Back to Login</a>
+        </p>
+      </form>
+
+      <!-- Reset Password Form -->
+      <form id="resetPasswordForm" class="hidden">
+        <div class="otp-info-banner">
+          <div class="otp-badge-title">Create New Password</div>
+          <p>Choose a strong new password for your Glow Beauty account.</p>
+        </div>
+        <input type="hidden" id="resetTokenInput">
+        <div class="form-group">
+          <label for="resetNewPassword" class="form-label">New Password *</label>
+          <input type="password" id="resetNewPassword" class="form-input" placeholder="At least 6 characters" minlength="6" required>
+        </div>
+        <div class="form-group">
+          <label for="resetConfirmPassword" class="form-label">Confirm New Password *</label>
+          <input type="password" id="resetConfirmPassword" class="form-input" placeholder="Re-enter new password" minlength="6" required>
+        </div>
+        <button type="submit" id="resetSubmitBtn" class="btn-auth-submit">Update Password</button>
+        <p class="auth-switch-text">
+          <a href="#" id="backToLoginFromReset">Back to Login</a>
+        </p>
+      </form>
+    </div>
+  </div>
+
+  <!-- 14. Order Confirmation & OTP Modal -->
+  <div id="orderConfirmOverlay" class="modal-overlay" aria-hidden="true"></div>
+  <div id="orderConfirmModal" class="auth-modal order-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="orderConfirmTitle">
+    <div class="auth-modal-header">
+      <button type="button" id="closeOrderConfirmModal" class="close-modal-btn" aria-label="Close modal">&times;</button>
+      <div id="orderConfirmTitle" class="auth-brand-logo">Confirm Your Order</div>
+    </div>
+
+    <div class="auth-modal-body">
+      <div id="orderConfirmAlert" class="inline-alert hidden" role="alert"></div>
+
+      <form id="orderOtpForm">
+        <div class="otp-info-banner">
+          <div class="otp-badge-title">Order #<span id="pendingOrderNumberText"></span></div>
+          <p>We sent a 6-digit order confirmation OTP to your registered email. Total Payable: <strong id="pendingOrderTotalText"></strong></p>
+        </div>
+        <div class="form-group">
+          <label for="orderOtpCodeInput" class="form-label">Enter 6-Digit Order OTP *</label>
+          <input
+            type="text"
+            id="orderOtpCodeInput"
+            class="form-input otp-code-input"
+            inputmode="numeric"
+            maxlength="6"
+            placeholder="000000"
+            required
+          >
+        </div>
+        <button type="submit" id="verifyOrderOtpBtn" class="btn-auth-submit">Verify OTP &amp; Confirm Order</button>
+        <div class="otp-resend-row">
+          <button type="button" id="resendOrderOtpBtn" class="btn-link-inline">Resend Order OTP</button>
+          <span id="orderOtpCooldownText" class="otp-cooldown-label"></span>
+        </div>
+      </form>
+
+      <div id="orderConfirmedReceipt" class="hidden"></div>
+    </div>
+  </div>
+
+  <!-- 15. Account Hub Modal (Profile, Address Book, Orders & Tracking) -->
+  <div id="accountOverlay" class="modal-overlay" aria-hidden="true"></div>
+  <div id="accountModal" class="auth-modal account-modal" role="dialog" aria-modal="true" aria-labelledby="accountModalTitle">
+    <div class="auth-modal-header">
+      <button type="button" id="closeAccountModal" class="close-modal-btn" aria-label="Close account modal">&times;</button>
+      <div id="accountModalTitle" class="auth-brand-logo">My Glow Account</div>
+      <div class="auth-tabs account-tabs" role="tablist">
+        <button type="button" class="auth-tab account-tab-btn active" data-tab="profile">Profile</button>
+        <button type="button" class="auth-tab account-tab-btn" data-tab="addresses">Address Book</button>
+        <button type="button" class="auth-tab account-tab-btn" data-tab="orders">My Orders</button>
+      </div>
+    </div>
+
+    <div class="account-modal-body">
+      <div id="accountPanel-profile" class="account-tab-panel">
+        <div id="profileSummaryBox"></div>
+      </div>
+
+      <div id="accountPanel-addresses" class="account-tab-panel hidden">
+        <div class="address-book-toolbar">
+          <h4>Saved Delivery Addresses</h4>
+          <button type="button" class="btn-primary open-add-address-btn" style="padding:9px 18px;font-size:0.86rem;">+ Add New Address</button>
+        </div>
+        <div id="addressBookList" class="address-book-list"></div>
+      </div>
+
+      <div id="accountPanel-orders" class="account-tab-panel hidden">
+        <div id="ordersListBody" class="orders-modal-body-inner"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 16. Smart Add / Edit Address Modal (PIN Lookup + Interactive Leaflet Map) -->
+  <div id="addressFormOverlay" class="modal-overlay" aria-hidden="true"></div>
+  <div id="addressFormModal" class="auth-modal address-form-modal" role="dialog" aria-modal="true" aria-labelledby="addressFormModalTitle">
+    <div class="auth-modal-header">
+      <button type="button" id="closeAddressFormModal" class="close-modal-btn" aria-label="Close address form">&times;</button>
+      <div id="addressFormModalTitle" class="auth-brand-logo">Add New Delivery Address</div>
+    </div>
+
+    <div class="address-form-scroll-body">
+      <div class="address-form-split">
+        <form id="smartAddressForm" class="smart-address-form">
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="addrFullName" class="form-label">Full Name *</label>
+              <input type="text" id="addrFullName" class="form-input" placeholder="Recipient's full name" required>
+            </div>
+            <div class="form-group">
+              <label for="addrMobile" class="form-label">Mobile Number *</label>
+              <div class="mobile-input-group">
+                <span class="country-code-prefix">+91</span>
+                <input
+                  type="tel"
+                  id="addrMobile"
+                  class="form-input mobile-digits-input"
+                  inputmode="numeric"
+                  maxlength="10"
+                  placeholder="10-digit number"
+                  required
+                >
+              </div>
+              <span id="addrMobileError" class="field-error-text"></span>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="addrPinCode" class="form-label">PIN Code (6 digits) *</label>
+              <input
+                type="text"
+                id="addrPinCode"
+                class="form-input"
+                inputmode="numeric"
+                maxlength="6"
+                placeholder="e.g. 400001 or 560001"
+                required
+              >
+              <span id="addrPinError" class="field-error-text"></span>
+              <span id="addrPinStatus" class="field-status-text"></span>
+            </div>
+
+            <div id="addrPostOfficeGroup" class="form-group hidden">
+              <label for="addrPostOfficeSelect" class="form-label">Post Office / Locality *</label>
+              <select id="addrPostOfficeSelect" class="form-input"></select>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="addrHouseNo" class="form-label">House / Flat / Building No. *</label>
+              <input type="text" id="addrHouseNo" class="form-input" placeholder="e.g. Flat 4B, Rose Towers" required>
+            </div>
+            <div class="form-group">
+              <label for="addrLandmark" class="form-label">Landmark (Optional)</label>
+              <input type="text" id="addrLandmark" class="form-input" placeholder="Near Metro / Mall / Temple">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="addrStreetArea" class="form-label">Street / Area / Locality *</label>
+            <input type="text" id="addrStreetArea" class="form-input" placeholder="Road, colony, sector, or area" required>
+          </div>
+
+          <div class="form-row-3">
+            <div class="form-group">
+              <label for="addrCity" class="form-label">City *</label>
+              <input type="text" id="addrCity" class="form-input" placeholder="City / Town" required>
+            </div>
+            <div class="form-group">
+              <label for="addrDistrict" class="form-label">District *</label>
+              <input type="text" id="addrDistrict" class="form-input" placeholder="District" required>
+            </div>
+            <div class="form-group">
+              <label for="addrState" class="form-label">State *</label>
+              <input type="text" id="addrState" class="form-input" placeholder="State" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Address Type *</label>
+            <input type="hidden" id="addrTypeInput" value="HOME">
+            <div class="address-type-pills">
+              <button type="button" class="address-type-pill active" data-type="HOME">🏠 Home</button>
+              <button type="button" class="address-type-pill" data-type="WORK">🏢 Work</button>
+              <button type="button" class="address-type-pill" data-type="OTHER">📌 Other</button>
+            </div>
+          </div>
+
+          <div class="form-options-row" style="margin-bottom:12px;">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+              <input type="checkbox" id="addrDefaultCheckbox">
+              Make this my default delivery address
+            </label>
+          </div>
+
+          <div id="addrCoordsBadge" class="addr-coords-badge hidden"></div>
+
+          <button type="submit" id="saveAddressSubmitBtn" class="btn-auth-submit" style="margin-bottom:0;">
+            Save Delivery Address
+          </button>
+        </form>
+
+        <div class="map-picker-panel">
+          <div class="map-panel-header">
+            <h4>📍 Pin Delivery Location on Map</h4>
+            <button type="button" id="useCurrentLocationBtn" class="btn-current-location">
+              ◎ Use My Current Location
+            </button>
+          </div>
+
+          <div class="map-search-bar">
+            <input
+              type="text"
+              id="mapSearchInput"
+              class="form-input"
+              placeholder="Search locality, landmark, or area in India..."
+            >
+            <button type="button" id="mapSearchBtn" class="btn-secondary" style="padding:8px 14px;font-size:0.85rem;">Search</button>
+          </div>
+          <div id="mapSearchResults" class="map-search-results"></div>
+
+          <div id="addressMapContainer" class="address-map-container"></div>
+          <div id="mapStatusText" class="map-status-text">Search a locality, click on the map, or drag the marker.</div>
+
+          <div id="mapSelectedPreview" class="map-selected-preview"></div>
+          <button type="button" id="confirmMapLocationBtn" class="btn-primary" style="width:100%;justify-content:center;padding:10px;" disabled>
+            Confirm Delivery Location
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 17. Product Details & Reviews Modal -->
+  <div id="productDetailOverlay" class="modal-overlay" aria-hidden="true"></div>
+  <div id="productDetailModal" class="auth-modal product-detail-modal" role="dialog" aria-modal="true" aria-label="Product Details">
+    <button type="button" id="closeProductDetailModal" class="close-modal-btn" aria-label="Close product details" style="z-index:5;">&times;</button>
+    <div id="productDetailBody" class="product-detail-scroll"></div>
+  </div>
+
+  <!-- 18. Floating Toast Notifications -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- Leaflet JS & Vite ES Module Entry Point -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

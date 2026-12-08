@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Glow Beauty Store | Admin Command Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/src/styles/admin.css">
+</head>
+<body class="admin-body">
+
+  <!-- Separate Admin Login Screen -->
+  <section id="adminLoginView" class="admin-login-wrapper">
+    <div class="admin-login-card">
+      <div class="admin-login-header">
+        <div class="admin-brand-logo">
+          <span class="admin-brand-sparkle">✦</span> Glow Beauty Admin
+        </div>
+        <p>Authorized Store Administrators Only</p>
+      </div>
+
+      <div id="adminLoginAlert" class="inline-alert hidden" role="alert"></div>
+
+      <form id="adminLoginForm">
+        <div class="form-group">
+          <label for="adminEmailInput" class="form-label">Administrator Email</label>
+          <input type="email" id="adminEmailInput" class="form-input" placeholder="admin@glowbeauty.example" required>
+        </div>
+        <div class="form-group">
+          <label for="adminPasswordInput" class="form-label">Password</label>
+          <input type="password" id="adminPasswordInput" class="form-input" placeholder="Enter admin password" required>
+        </div>
+        <button type="submit" id="adminLoginBtn" class="btn-auth-submit">Sign In to Admin Portal</button>
+      </form>
+
+      <div class="admin-login-footer">
+        <a href="index.html">← Return to Customer Storefront</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Protected Dark-Theme Admin Shell -->
+  <div id="adminDashboardView" class="admin-shell hidden">
+    <header class="admin-topbar">
+      <div class="admin-topbar-left">
+        <button type="button" id="adminSidebarToggleBtn" class="admin-sidebar-toggle" aria-label="Toggle Menu">☰</button>
+        <a href="index.html" class="admin-brand-logo" style="font-size:1.28rem;">
+          <span class="admin-brand-sparkle">✦</span> Glow Beauty
+        </a>
+        <span class="admin-role-pill">ADMIN PORTAL</span>
+      </div>
+      <div class="admin-topbar-right">
+        <span id="adminUserLabel" class="admin-user-pill">Admin</span>
+        <a href="index.html" class="btn-admin-secondary" target="_blank" rel="noopener">View Store ↗</a>
+        <button type="button" id="adminLogoutBtn" class="admin-action-btn danger">Logout</button>
+      </div>
+    </header>
+
+    <div class="admin-layout">
+      <aside id="adminSidebar" class="admin-sidebar">
+        <div class="admin-nav-group-label">Overview</div>
+        <button type="button" class="admin-nav-btn active" data-section="overview">📊 Dashboard</button>
+
+        <div class="admin-nav-group-label">Catalog &amp; Store</div>
+        <button type="button" class="admin-nav-btn" data-section="products">💄 Products</button>
+        <button type="button" class="admin-nav-btn" data-section="categories">🗂️ Categories</button>
+        <button type="button" class="admin-nav-btn" data-section="inventory">📦 Inventory</button>
+
+        <div class="admin-nav-group-label">Sales &amp; Users</div>
+        <button type="button" class="admin-nav-btn" data-section="orders">🚚 Orders</button>
+        <button type="button" class="admin-nav-btn" data-section="customers">👥 Customers</button>
+        <button type="button" class="admin-nav-btn" data-section="payments">💳 Payments</button>
+
+        <div class="admin-nav-group-label">Growth &amp; System</div>
+        <button type="button" class="admin-nav-btn" data-section="reviews">⭐ Reviews</button>
+        <button type="button" class="admin-nav-btn" data-section="coupons">🎟️ Coupons</button>
+        <button type="button" class="admin-nav-btn" data-section="reports">📈 Reports &amp; Analytics</button>
+        <button type="button" class="admin-nav-btn" data-section="settings">⚙️ Settings</button>
+
+        <button type="button" id="adminSidebarLogoutBtn" class="admin-nav-btn logout-nav">🚪 Logout</button>
+      </aside>
+
+      <main class="admin-main">
+        <!-- 1. Dashboard Overview -->
+        <section id="adminSection-overview" class="admin-section">
+          <div class="admin-section-header">
+            <div>
+              <h2>Dashboard Overview</h2>
+              <p class="admin-section-sub">Live store metrics computed directly from database records.</p>
+            </div>
+            <button type="button" class="btn-admin-secondary" id="refreshOverviewBtn">↻ Refresh Live Metrics</button>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-card highlight">
+              <span>Total Revenue</span>
+              <strong id="statTotalRevenue">₹0</strong>
+            </div>
+            <div class="stat-card">
+              <span>Total Orders</span>
+              <strong id="statTotalOrders">0</strong>
+            </div>
+            <div class="stat-card">
+              <span>Registered Customers</span>
+              <strong id="statTotalUsers">0</strong>
+            </div>
+            <div class="stat-card">
+              <span>Catalog Products</span>
+              <strong id="statTotalProducts">0</strong>
+            </div>
+            <div class="stat-card">
+              <span>Pending Orders</span>
+              <strong id="statPendingOrders" style="color: var(--admin-warning);">0</strong>
+            </div>
+            <div class="stat-card">
+              <span>Delivered Orders</span>
+              <strong id="statDeliveredOrders" style="color: var(--admin-success);">0</strong>
+            </div>
+          </div>
+
+          <div class="analytics-grid-2">
+            <div class="admin-card-box" style="margin-bottom:0;">
+              <div class="admin-card-header">
+                <div>
+                  <div class="admin-card-title">Monthly Sales &amp; Revenue Trend</div>
+                  <div class="admin-card-sub">Last 6 months revenue (₹)</div>
+                </div>
+              </div>
+              <div id="monthlySalesChartBox" class="chart-svg-wrap"></div>
+            </div>
+
+            <div class="admin-card-box" style="margin-bottom:0;">
+              <div class="admin-card-header">
+                <div>
+                  <div class="admin-card-title">Weekly Orders Activity</div>
+                  <div class="admin-card-sub">Last 7 days order count</div>
+                </div>
+              </div>
+              <div id="weeklyOrdersChartBox" class="chart-svg-wrap"></div>
+            </div>
+          </div>
+
+          <div class="analytics-grid-2" style="margin-top:20px;">
+            <div class="admin-card-box" style="margin-bottom:0;">
+              <div class="admin-card-header">
+                <div class="admin-card-title">Best-Selling Products</div>
+                <span class="admin-card-sub">By units sold</span>
+              </div>
+              <div id="bestSellersOverviewList" class="analytics-list"></div>
+            </div>
+
+            <div class="admin-card-box" style="margin-bottom:0;">
+              <div class="admin-card-header">
+                <div class="admin-card-title">Category Revenue Share</div>
+                <span class="admin-card-sub">Confirmed &amp; paid orders</span>
+              </div>
+              <div id="categoryBreakdownList" class="analytics-list"></div>
+            </div>
+          </div>
+
+          <div class="analytics-grid-2" style="margin-top:20px;">
+            <div class="admin-card-box" style="margin-bottom:0;">
+              <div class="admin-card-header">
+                <div class="admin-card-title">Recent Transactions</div>
+              </div>
+              <div class="admin-table-wrap">
+                <table class="admin-table">
+                  <thead>
+                    <tr>
+                      <th>Order</th>
+                      <th>Customer</th>
+                      <th>Amount</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="recentTransactionsBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="admin-card-box" style="margin-bottom:0;">
+              <div class="admin-card-header">
+                <div class="admin-card-title">Recent Customers</div>
+              </div>
+              <div class="admin-table-wrap">
+                <table class="admin-table">
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Email</th>
+                      <th>Verified</th>
+                      <th>Orders</th>
+                    </tr>
+                  </thead>
+                  <tbody id="recentCustomersBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Products -->
+        <section id="adminSection-products" class="admin-section hidden">
+          <div class="admin-section-header">
+            <div>
+              <h2>Product Management</h2>
+              <p class="admin-section-sub">Create, edit, upload images, and manage store catalog.</p>
+            </div>
+            <div class="admin-header-controls">
+              <input type="search" id="adminProductSearch" class="form-input" style="width:230px;" placeholder="Filter products...">
+              <button type="button" class="btn-admin-primary" id="openNewProductBtn">+ Add Beauty Product</button>
+            </div>
+          </div>
+
+          <div class="admin-card-box">
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Image</th>
+                    <th>Product</th>
+                    <th>Brand</th>
+                    <th>Category</th>
+                    <th>Price / MRP</th>
+                    <th>Stock</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="adminProductsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Categories -->
+        <section id="adminSection-categories" class="admin-section hidden">
+          <div class="admin-section-header">
+            <div>
+              <h2>Category Management</h2>
+              <p class="admin-section-sub">Manage storefront beauty departments and display order.</p>
+            </div>
+            <button type="button" class="btn-admin-primary" id="openNewCategoryBtn">+ Add Category</button>
+          </div>
+
+          <div class="admin-card-box">
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Icon</th>
+                    <th>Name</th>
+                    <th>Slug</th>
+                    <th>Order</th>
+                    <th>Products</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="adminCategoriesTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. Orders -->
+        <section id="adminSection-orders" class="admin-section hidden">
+          <div class="admin-section-header">
+            <div>
+              <h2>Order Management &amp; Dispatch</h2>
+              <p class="admin-section-sub">Update shipment stages, courier info, and email customer alerts.</p>
+            </div>
+            <select id="adminOrderStatusFilter" class="filter-select">
+              <option value="ALL">All Statuses</option>
+              <option value="PENDING_OTP">PENDING_OTP</option>
+              <option value="CONFIRMED">CONFIRMED</option>
+              <option value="PACKED">PACKED</option>
+              <option value="SHIPPED">SHIPPED</option>
+              <option value="OUT_FOR_DELIVERY">OUT_FOR_DELIVERY</option>
+              <option value="DELIVERED">DELIVERED</option>
+              <option value="CANCELLED">CANCELLED</option>
+              <option value="RETURN_REQUESTED">RETURN_REQUESTED</option>
+              <option value="RETURNED">RETURNED</option>
+            </select>
+          </div>
+
+          <div class="admin-card-box">
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Order ID</th>
+                    <th>Customer</th>
+                    <th>Amount</th>
+                    <th>Payment</th>
+                    <th>Status</th>
+                    <th>Placed</th>
+                    <th>Manage</th>
+                  </tr>
+                </thead>
+                <tbody id="adminOrdersTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. Customers -->
+        <section id="adminSection-customers" class="admin-section hidden">
+          <div class="admin-section-header">
+            <div>
+              <h2>Customer Management</h2>
+              <p class="admin-section-sub">Inspect customer order history and manage account access.</p>
+            </div>
+            <input type="search" id="adminUserSearchInput" class="form-input" style="max-width:300px;" placeholder="Search users by name or email..." />
+          </div>
+
+          <div class="admin-card-box">
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Role</th>
+                    <th>Verified</th>
+                    <th>Status</th>
+                    <th>Orders</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="adminUsersTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. Inventory -->
+        <section id="adminSection-inventory" class="admin-section hidden">
+          <div class="admin-section-header">
+            <div>
+              <h2>Inventory &amp; Stock Monitor</h2>
+              <p class="admin-section-sub">Track SKU availability and update warehouse stock in real time.</p>
+            </div>
+            <select id="inventoryFilterSelect" class="filter-select">
+              <option value="ALL">All SKUs</option>
+              <option value="LOW">Low Stock (≤ 10)</option>
+              <option value="OUT">Out of Stock (0)</option>
+            </select>
+          </div>
+
+          <div class="admin-card-box">
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Product</th>
+                    <th>Brand</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Status</th>
+                    <th>Update Stock</th>
+                  </tr>
+                </thead>
+                <tbody id="adminInventoryTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. Payments -->
+        <section id="adminSection-payments" class="admin-section hidden">
+          <div class="admin-section-header">
+            <div>
+              <h2>Payments &amp; Transactions</h2>
+              <p class="admin-section-sub">Monitor paid orders, pending COD, coupon discounts, and refunds.</p>
+            </div>
+            <select id="paymentStatusFilter" class="filter-select">
+              <option value="ALL">All Payment States</option>
+              <option value="PAID">PAID</option>
+              <option value="PENDING">PENDING</option>
+              <option value="REFUNDED">REFUNDED</option>
+            </select>
+          </div>
+
+          <div id="paymentsKpiRow" class="stats-grid"></div>
+
+          <div class="admin-card-box">
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Order #</th>
+                    <th>Customer</th>
+                    <th>Subtotal</th>
+                    <th>Coupon</th>
+                    <th>Final Paid</th>
+                    <th>Payment</th>
+                    <th>Order Stage</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="adminPaymentsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. Reviews -->
+        <section id="adminSection-reviews" class="admin-section hidden">
+          <div class="admin-section-header">
+            <div>
+              <h2>Customer Reviews Moderation</h2>
+              <p class="admin-section-sub">Inspect verified product feedback and remove spam or policy violations.</p>
+            </div>
+          </div>
+
+          <div class="admin-card-box">
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Product</th>
+                    <th>Customer</th>
+                    <th>Rating</th>
+                    <th>Comment</th>
+                    <th>Submitted</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="adminReviewsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 9. Coupons -->
+        <section id="adminSection-coupons" class="admin-section hidden">
+          <div class="admin-section-header">
+            <div>
+              <h2>Discount Coupons</h2>
+              <p class="admin-section-sub">Create promotional codes validated at customer checkout.</p>
+            </div>
+            <button type="button" class="btn-admin-primary" id="openNewCouponBtn">+ Create Coupon</button>
+          </div>
+
+          <div class="admin-card-box">
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Code</th>
+                    <th>Discount %</th>
+                    <th>Min Order</th>
+                    <th>Max Cap</th>
+                    <th>Expiry</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="adminCouponsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 10. Reports & Analytics -->
+        <section id="adminSection-reports" class="admin-section hidden">
+          <div class="admin-section-header">
+            <div>
+              <h2>Reports &amp; Analytics</h2>
+              <p class="admin-section-sub">Export database-backed sales, order, and category performance CSVs.</p>
+            </div>
+            <div class="admin-header-controls">
+              <button type="button" class="btn-admin-secondary" id="exportOrdersCsvBtn">⬇ Export Orders CSV</button>
+              <button type="button" class="btn-admin-primary" id="exportSalesCsvBtn">⬇ Export Monthly Sales CSV</button>
+            </div>
+          </div>
+
+          <div id="reportsKpiGrid" class="stats-grid"></div>
+
+          <div class="analytics-grid-2">
+            <div class="admin-card-box">
+              <div class="admin-card-header">
+                <div class="admin-card-title">Monthly Revenue Summary</div>
+              </div>
+              <div class="admin-table-wrap">
+                <table class="admin-table">
+                  <thead>
+                    <tr>
+                      <th>Month</th>
+                      <th>Orders</th>
+                      <th>Revenue</th>
+                    </tr>
+                  </thead>
+                  <tbody id="reportsMonthlyTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="admin-card-box">
+              <div class="admin-card-header">
+                <div class="admin-card-title">Category Performance</div>
+              </div>
+              <div class="admin-table-wrap">
+                <table class="admin-table">
+                  <thead>
+                    <tr>
+                      <th>Category</th>
+                      <th>Units Sold</th>
+                      <th>Revenue</th>
+                    </tr>
+                  </thead>
+                  <tbody id="reportsCategoryTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 11. Settings -->
+        <section id="adminSection-settings" class="admin-section hidden">
+          <div class="admin-section-header">
+            <div>
+              <h2>Store Settings &amp; System Health</h2>
+              <p class="admin-section-sub">Update live announcement banner text and inspect email/database status.</p>
+            </div>
+          </div>
+
+          <div class="settings-grid">
+            <div class="admin-card-box">
+              <div class="admin-card-header">
+                <div class="admin-card-title">Storefront Identity &amp; Announcement</div>
+              </div>
+              <form id="adminSettingsForm">
+                <div class="form-group">
+                  <label for="settingStoreName" class="form-label">Store Display Name *</label>
+                  <input type="text" id="settingStoreName" class="form-input" required>
+                </div>
+                <div class="form-group">
+                  <label for="settingAnnouncement" class="form-label">Announcement Bar Message *</label>
+                  <textarea id="settingAnnouncement" class="form-input" rows="3" required></textarea>
+                </div>
+                <button type="submit" id="saveSettingsBtn" class="btn-admin-primary">Save Store Settings</button>
+              </form>
+            </div>
+
+            <div class="admin-card-box">
+              <div class="admin-card-header">
+                <div class="admin-card-title">Runtime Environment &amp; Email Configuration</div>
+              </div>
+              <div id="adminSystemConfigBox"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal 1: Add / Edit Product -->
+  <div id="adminProductOverlay" class="modal-overlay" aria-hidden="true"></div>
+  <div id="adminProductModal" class="admin-modal" role="dialog" aria-modal="true">
+    <div class="admin-modal-header">
+      <div id="adminProductModalTitle" class="admin-modal-title">Add Beauty Product</div>
+      <button type="button" id="closeAdminProductModal" class="close-modal-btn">&times;</button>
+    </div>
+    <div class="admin-modal-body">
+      <form id="adminProductForm">
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="prodName" class="form-label">Product Name *</label>
+            <input type="text" id="prodName" class="form-input" required />
+          </div>
+          <div class="form-group">
+            <label for="prodBrand" class="form-label">Brand *</label>
+            <input type="text" id="prodBrand" class="form-input" required />
+          </div>
+        </div>
+        <div class="form-row-3">
+          <div class="form-group">
+            <label for="prodCategory" class="form-label">Category *</label>
+            <select id="prodCategory" class="form-input" required></select>
+          </div>
+          <div class="form-group">
+            <label for="prodPrice" class="form-label">Selling Price (₹) *</label>
+            <input type="number" id="prodPrice" class="form-input" min="1" required />
+          </div>
+          <div class="form-group">
+            <label for="prodOriginalPrice" class="form-label">Original MRP (₹) *</label>
+            <input type="number" id="prodOriginalPrice" class="form-input" min="1" required />
+          </div>
+        </div>
+        <div class="form-row-3">
+          <div class="form-group">
+            <label for="prodStock" class="form-label">Stock Quantity *</label>
+            <input type="number" id="prodStock" class="form-input" min="0" value="50" required />
+          </div>
+          <div class="form-group">
+            <label for="prodTag" class="form-label">Badge / Tag</label>
+            <input type="text" id="prodTag" class="form-input" placeholder="e.g. Bestseller or Trending" />
+          </div>
+          <div class="form-group">
+            <label for="prodDiscount" class="form-label">Discount Label</label>
+            <input type="text" id="prodDiscount" class="form-input" placeholder="Auto if blank" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="prodImageUrl" class="form-label">Product Image URL or Upload Image *</label>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+            <input type="text" id="prodImageUrl" class="form-input" style="flex:1;" placeholder="https://... or uploaded URL" required />
+            <label class="btn-admin-secondary" style="cursor:pointer;">
+              Upload Image
+              <input type="file" id="prodImageFileInput" accept="image/*" style="display:none;" />
+            </label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="prodDescription" class="form-label">Description *</label>
+          <textarea id="prodDescription" class="form-input" rows="3" required></textarea>
+        </div>
+        <button type="submit" id="saveAdminProductBtn" class="btn-auth-submit">Save Product</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 2: Add / Edit Category -->
+  <div id="adminCategoryOverlay" class="modal-overlay" aria-hidden="true"></div>
+  <div id="adminCategoryModal" class="admin-modal" style="width:480px;" role="dialog" aria-modal="true">
+    <div class="admin-modal-header">
+      <div id="adminCategoryModalTitle" class="admin-modal-title">Add Category</div>
+      <button type="button" id="closeAdminCategoryModal" class="close-modal-btn">&times;</button>
+    </div>
+    <div class="admin-modal-body">
+      <form id="adminCategoryForm">
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="catSlugInput" class="form-label">Slug (lowercase/hyphen) *</label>
+            <input type="text" id="catSlugInput" class="form-input" placeholder="e.g. nail-care" pattern="^[a-z0-9-]+$" required>
+          </div>
+          <div class="form-group">
+            <label for="catNameInput" class="form-label">Display Name *</label>
+            <input type="text" id="catNameInput" class="form-input" placeholder="e.g. Nail Care" required>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="catIconInput" class="form-label">Emoji Icon</label>
+            <input type="text" id="catIconInput" class="form-input" placeholder="💅" value="✨">
+          </div>
+          <div class="form-group">
+            <label for="catOrderInput" class="form-label">Display Order</label>
+            <input type="number" id="catOrderInput" class="form-input" value="8" min="1">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="catDescInput" class="form-label">Description</label>
+          <input type="text" id="catDescInput" class="form-input" placeholder="Short tagline">
+        </div>
+        <div class="form-group">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.86rem;">
+            <input type="checkbox" id="catActiveInput" checked>
+            Visible on Customer Storefront
+          </label>
+        </div>
+        <button type="submit" id="saveAdminCategoryBtn" class="btn-auth-submit">Save Category</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 3: Manage Order -->
+  <div id="adminOrderOverlay" class="modal-overlay" aria-hidden="true"></div>
+  <div id="adminOrderModal" class="admin-modal" role="dialog" aria-modal="true">
+    <div class="admin-modal-header">
+      <div id="adminOrderModalTitle" class="admin-modal-title">Manage Order</div>
+      <button type="button" id="closeAdminOrderModal" class="close-modal-btn">&times;</button>
+    </div>
+    <div class="admin-modal-body" id="adminOrderModalBody"></div>
+  </div>
+
+  <!-- Modal 4: Customer Details & Order History -->
+  <div id="adminUserOverlay" class="modal-overlay" aria-hidden="true"></div>
+  <div id="adminUserModal" class="admin-modal" role="dialog" aria-modal="true">
+    <div class="admin-modal-header">
+      <div class="admin-modal-title">Customer Profile &amp; Order History</div>
+      <button type="button" id="closeAdminUserModal" class="close-modal-btn">&times;</button>
+    </div>
+    <div class="admin-modal-body" id="adminUserModalBody"></div>
+  </div>
+
+  <!-- Modal 5: Add / Edit Coupon -->
+  <div id="adminCouponOverlay" class="modal-overlay" aria-hidden="true"></div>
+  <div id="adminCouponModal" class="admin-modal" style="width:480px;" role="dialog" aria-modal="true">
+    <div class="admin-modal-header">
+      <div id="adminCouponModalTitle" class="admin-modal-title">Create Discount Coupon</div>
+      <button type="button" id="closeAdminCouponModal" class="close-modal-btn">&times;</button>
+    </div>
+    <div class="admin-modal-body">
+      <form id="adminCouponForm">
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="couponCodeInput" class="form-label">Coupon Code *</label>
+            <input type="text" id="couponCodeInput" class="form-input" style="text-transform:uppercase;" placeholder="GLOW25" required>
+          </div>
+          <div class="form-group">
+            <label for="couponPercentInput" class="form-label">Discount % (1-90) *</label>
+            <input type="number" id="couponPercentInput" class="form-input" min="1" max="90" value="15" required>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="couponMinOrderInput" class="form-label">Min Bag Subtotal (₹) *</label>
+            <input type="number" id="couponMinOrderInput" class="form-input" min="0" value="499" required>
+          </div>
+          <div class="form-group">
+            <label for="couponMaxDiscountInput" class="form-label">Max Discount Cap (₹) *</label>
+            <input type="number" id="couponMaxDiscountInput" class="form-input" min="1" value="500" required>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="couponExpiryInput" class="form-label">Expiry Date</label>
+            <input type="date" id="couponExpiryInput" class="form-input">
+          </div>
+          <div class="form-group" style="display:flex;align-items:flex-end;padding-bottom:8px;">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.86rem;">
+              <input type="checkbox" id="couponActiveInput" checked>
+              Coupon Active
+            </label>
+          </div>
+        </div>
+        <button type="submit" id="saveAdminCouponBtn" class="btn-auth-submit">Save Coupon</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="/src/admin-main.js"></script>
+</body>
+</html>

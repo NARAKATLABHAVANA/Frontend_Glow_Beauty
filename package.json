@@ -1,0 +1,15 @@
+{
+  "name": "glow-beauty-store-frontend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Glow Beauty Store - Customer Storefront & Admin Portal built with HTML, CSS, JavaScript, and Vite",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5173",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4173"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}
