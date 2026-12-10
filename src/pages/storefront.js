@@ -1174,6 +1174,9 @@ function initAuthModal() {
   document.querySelectorAll('.open-login-btn').forEach((b) =>
     b.addEventListener('click', (e) => { e.preventDefault(); openAuth('login'); })
   );
+  document.querySelectorAll('.open-otp-login-btn').forEach((b) =>
+    b.addEventListener('click', (e) => { e.preventDefault(); openAuth('otp-login'); })
+  );
   document.querySelectorAll('.open-register-btn').forEach((b) =>
     b.addEventListener('click', (e) => { e.preventDefault(); openAuth('register'); })
   );
@@ -1217,15 +1220,7 @@ function initAuthModal() {
       formLogin.reset();
       await completeCustomerSignIn(res);
     } catch (err) {
-      if (err.code === 'EMAIL_NOT_VERIFIED') {
-        pendingVerificationEmail = email.toLowerCase();
-        document.getElementById('otpTargetEmailText').textContent = pendingVerificationEmail;
-        showAuthView('otp');
-        setAuthAlert(err.message, 'error');
-        if (resendOtpBtn) resendOtpBtn.disabled = false;
-      } else {
-        setAuthAlert(err.message || 'Invalid email or password.');
-      }
+      setAuthAlert(err.message || 'Invalid email or password.');
     } finally {
       submitBtn.disabled = false;
       submitBtn.textContent = 'Sign In with Password';
@@ -1355,18 +1350,17 @@ function initAuthModal() {
         confirmPassword
       });
 
-      pendingVerificationEmail = res.email;
-      document.getElementById('otpTargetEmailText').textContent = pendingVerificationEmail;
       formRegister.reset();
       document.getElementById('regPhoneError').textContent = '';
-      showAuthView('otp');
-      setAuthAlert(res.message, 'success');
-      startRegOtpCooldown(res.resendCooldownSeconds || 60);
+      showAuthView('login');
+      const loginEmailInput = document.getElementById('loginEmail');
+      if (loginEmailInput) loginEmailInput.value = res.email || email;
+      setAuthAlert('Account created! Sign in with your email & password, or use the Email OTP button.', 'success');
     } catch (err) {
       setAuthAlert(err.message || 'Registration failed.');
     } finally {
       submitBtn.disabled = false;
-      submitBtn.textContent = 'Register & Send Email OTP';
+      submitBtn.textContent = 'Create Account';
     }
   });
 
