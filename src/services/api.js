@@ -127,6 +127,8 @@ const ApiClient = {
   verifyOtp(payload) { return this.request('/auth/verify-otp', { method: 'POST', body: JSON.stringify(payload) }); },
   resendOtp(payload) { return this.request('/auth/resend-otp', { method: 'POST', body: JSON.stringify(payload) }); },
   login(payload) { return this.request('/auth/login', { method: 'POST', body: JSON.stringify(payload) }); },
+  requestLoginOtp(payload) { return this.request('/auth/login-otp/request', { method: 'POST', body: JSON.stringify(payload) }); },
+  verifyLoginOtp(payload) { return this.request('/auth/login-otp/verify', { method: 'POST', body: JSON.stringify(payload) }); },
   adminLogin(payload) { return this.request('/auth/admin/login', { method: 'POST', body: JSON.stringify(payload) }); },
   forgotPassword(payload) { return this.request('/auth/forgot-password', { method: 'POST', body: JSON.stringify(payload) }); },
   resetPassword(payload) { return this.request('/auth/reset-password', { method: 'POST', body: JSON.stringify(payload) }); },

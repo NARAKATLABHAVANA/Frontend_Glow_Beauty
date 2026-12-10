@@ -510,7 +510,8 @@
       <button type="button" id="closeAuthModal" class="close-modal-btn" aria-label="Close modal">&times;</button>
       <div id="authBrandTitle" class="auth-brand-logo">✦ Glow Beauty</div>
       <div id="authTabsBar" class="auth-tabs" role="tablist">
-        <button id="authTabLogin" class="auth-tab active" role="tab">Login</button>
+        <button id="authTabLogin" class="auth-tab active" role="tab">Password</button>
+        <button id="authTabOtpLogin" class="auth-tab" role="tab">Email OTP</button>
         <button id="authTabRegister" class="auth-tab" role="tab">Register</button>
       </div>
     </div>
@@ -518,7 +519,7 @@
     <div class="auth-modal-body">
       <div id="authAlertBox" class="inline-alert hidden" role="alert"></div>
 
-      <!-- Login Form -->
+      <!-- Password Login Form -->
       <form id="loginForm">
         <div class="form-group">
           <label for="loginEmail" class="form-label">Email Address</label>
@@ -532,10 +533,60 @@
           <label><input type="checkbox" checked> Remember me</label>
           <a href="#" id="openForgotPasswordLink">Forgot password?</a>
         </div>
-        <button type="submit" id="loginSubmitBtn" class="btn-auth-submit">Sign In to Glow</button>
-        <p class="auth-switch-text">New to Glow Beauty? <a href="#" id="switchRegisterLink">Create an account</a></p>
+        <button type="submit" id="loginSubmitBtn" class="btn-auth-submit">Sign In with Password</button>
+        <p class="auth-switch-text">
+          Prefer passwordless? <a href="#" id="switchToOtpLoginLink">Sign in with Email OTP</a>
+        </p>
+        <p class="auth-switch-text" style="margin-top:6px;">
+          New to Glow Beauty? <a href="#" id="switchRegisterLink">Create an account</a>
+        </p>
         <p class="auth-switch-text" style="margin-top:8px;font-size:0.78rem;">
           Store Administrator? <a href="admin.html">Go to Admin Login</a>
+        </p>
+      </form>
+
+      <!-- Separate Email OTP Login Form -->
+      <form id="otpLoginForm" class="hidden">
+        <div id="otpLoginEmailStep">
+          <div class="otp-info-banner">
+            <div class="otp-badge-title">Passwordless Email OTP Sign-In</div>
+            <p>Enter your registered email address and we will send a 6-digit login OTP.</p>
+          </div>
+          <div class="form-group">
+            <label for="otpLoginEmail" class="form-label">Registered Email Address *</label>
+            <input type="email" id="otpLoginEmail" class="form-input" placeholder="e.g. priya@glow.com" required>
+          </div>
+          <button type="button" id="sendLoginOtpBtn" class="btn-auth-submit">Send Login OTP</button>
+        </div>
+
+        <div id="otpLoginCodeStep" class="hidden">
+          <div class="otp-info-banner">
+            <div class="otp-badge-title">Enter Sign-In OTP</div>
+            <p>Enter the 6-digit OTP sent to <strong id="otpLoginTargetEmailText">your email</strong>.</p>
+          </div>
+          <div class="form-group">
+            <label for="loginOtpCodeInput" class="form-label">6-Digit Login OTP *</label>
+            <input
+              type="text"
+              id="loginOtpCodeInput"
+              class="form-input otp-code-input"
+              inputmode="numeric"
+              maxlength="6"
+              placeholder="000000"
+            >
+          </div>
+          <button type="submit" id="verifyLoginOtpBtn" class="btn-auth-submit">Verify OTP &amp; Sign In</button>
+          <div class="otp-resend-row">
+            <button type="button" id="resendLoginOtpBtn" class="btn-link-inline">Resend OTP</button>
+            <span id="loginOtpCooldownText" class="otp-cooldown-label"></span>
+          </div>
+          <p class="auth-switch-text" style="margin-top:10px;">
+            <a href="#" id="changeLoginOtpEmailBtn">Use a different email</a>
+          </p>
+        </div>
+
+        <p class="auth-switch-text" style="margin-top:10px;">
+          Want to use password? <a href="#" id="switchToPasswordLoginLink">Sign in with Password</a>
         </p>
       </form>
 
