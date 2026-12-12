@@ -860,13 +860,14 @@ function initCartDrawer() {
         checkoutBtn.textContent = 'Placing Order...';
         const order = await window.ApiClient.checkout({
           addressId: selectedAddress.id,
-          requireOtp: true,
+          requireOtp: false,
           couponCode: window.CartManager.appliedCoupon ? window.CartManager.appliedCoupon.code : null
         });
         window.CartManager.clearCoupon();
         await window.CartManager.loadFromBackend();
         closeCart();
         if (openOrderOtpModalFn) openOrderOtpModalFn(order);
+        window.showToast(`Order #${order.orderNumber} confirmed!`);
       } catch (err) {
         window.showToast(err.message || 'Checkout failed. Please try again.', 'error');
       } finally {
@@ -881,49 +882,10 @@ function initOrderConfirmationModal() {
   const modal = document.getElementById('orderConfirmModal');
   const overlay = document.getElementById('orderConfirmOverlay');
   const closeBtn = document.getElementById('closeOrderConfirmModal');
-  const otpForm = document.getElementById('orderOtpForm');
-  const otpInput = document.getElementById('orderOtpCodeInput');
-  const resendBtn = document.getElementById('resendOrderOtpBtn');
-  const cooldownEl = document.getElementById('orderOtpCooldownText');
   const receiptBox = document.getElementById('orderConfirmedReceipt');
-  const alertBox = document.getElementById('orderConfirmAlert');
   const titleEl = document.getElementById('orderConfirmTitle');
 
-  let activeOrder = null;
-  let cooldownTimer = null;
-
-  function setAlert(message, type = 'error') {
-    if (!alertBox) return;
-    if (!message) {
-      alertBox.classList.add('hidden');
-      alertBox.textContent = '';
-      return;
-    }
-    alertBox.textContent = message;
-    alertBox.className = `inline-alert alert-${type}`;
-  }
-
-  function startCooldown(seconds) {
-    clearInterval(cooldownTimer);
-    if (!resendBtn || !cooldownEl) return;
-    let remaining = seconds;
-    resendBtn.disabled = true;
-    cooldownEl.textContent = `Resend available in ${remaining}s`;
-
-    cooldownTimer = setInterval(() => {
-      remaining -= 1;
-      if (remaining <= 0) {
-        clearInterval(cooldownTimer);
-        resendBtn.disabled = false;
-        cooldownEl.textContent = '';
-      } else {
-        cooldownEl.textContent = `Resend available in ${remaining}s`;
-      }
-    }, 1000);
-  }
-
   function close() {
-    clearInterval(cooldownTimer);
     modal?.classList.remove('open');
     overlay?.classList.remove('open');
     document.body.classList.remove('modal-open');
@@ -931,7 +893,6 @@ function initOrderConfirmationModal() {
 
   function showConfirmedReceipt(order) {
     if (titleEl) titleEl.textContent = 'Order Confirmed!';
-    otpForm?.classList.add('hidden');
     if (receiptBox) {
       receiptBox.classList.remove('hidden');
       receiptBox.innerHTML = `
@@ -959,68 +920,18 @@ function initOrderConfirmationModal() {
   }
 
   openOrderOtpModalFn = (order) => {
-    activeOrder = order;
-    setAlert('');
-    if (otpInput) otpInput.value = '';
-    if (titleEl) titleEl.textContent = 'Confirm Your Order';
-    receiptBox?.classList.add('hidden');
-    otpForm?.classList.remove('hidden');
-    document.getElementById('pendingOrderNumberText').textContent = order.orderNumber;
-    document.getElementById('pendingOrderTotalText').textContent = `₹${order.totalAmount.toLocaleString('en-IN')}`;
-    startCooldown(60);
-
+    showConfirmedReceipt(order);
     modal?.classList.add('open');
     overlay?.classList.add('open');
     document.body.classList.add('modal-open');
   };
-  window.openOrderOtpModal = openOrderOtpModalFn;
-
-  otpInput?.addEventListener('input', () => {
-    otpInput.value = window.Validators.sanitizeDigits(otpInput.value, 6);
-  });
-
-  otpForm?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    if (!activeOrder) return;
-    const otp = window.Validators.sanitizeDigits(otpInput.value, 6);
-    if (otp.length !== 6) {
-      setAlert('Please enter the 6-digit order confirmation OTP.');
-      return;
-    }
-
-    const btn = document.getElementById('verifyOrderOtpBtn');
-    try {
-      btn.disabled = true;
-      btn.textContent = 'Verifying OTP...';
-      setAlert('');
-      const confirmed = await window.ApiClient.verifyOrderOtp(activeOrder.id, otp);
-      showConfirmedReceipt(confirmed);
-      window.showToast(`Order #${confirmed.orderNumber} confirmed!`);
-    } catch (err) {
-      setAlert(err.message || 'Invalid OTP.');
-    } finally {
-      btn.disabled = false;
-      btn.textContent = 'Verify OTP & Confirm Order';
-    }
-  });
-
-  resendBtn?.addEventListener('click', async () => {
-    if (!activeOrder) return;
-    try {
-      const res = await window.ApiClient.resendOrderOtp(activeOrder.id);
-      setAlert(res.message, 'success');
-      startCooldown(res.resendCooldownSeconds || 60);
-    } catch (err) {
-      setAlert(err.message || 'Could not resend order OTP.');
-    }
-  });
 
   closeBtn?.addEventListener('click', close);
   overlay?.addEventListener('click', close);
 }
 
 /* ==========================================================================
-   Customer Auth Modal (Login, Register, Email OTP, Forgot & Reset Password)
+   Customer Auth Modal (Login, Register, Forgot & Reset Password)
    ========================================================================== */
 function initAuthModal() {
   const authModal = document.getElementById('authModal');
@@ -1030,37 +941,13 @@ function initAuthModal() {
   const authAlertBox = document.getElementById('authAlertBox');
 
   const formLogin = document.getElementById('loginForm');
-  const formOtpLogin = document.getElementById('otpLoginForm');
   const formRegister = document.getElementById('registerForm');
-  const formVerifyOtp = document.getElementById('verifyOtpForm');
   const formForgot = document.getElementById('forgotPasswordForm');
   const formReset = document.getElementById('resetPasswordForm');
 
-  const otpLoginEmailStep = document.getElementById('otpLoginEmailStep');
-  const otpLoginCodeStep = document.getElementById('otpLoginCodeStep');
-  const otpLoginEmailInput = document.getElementById('otpLoginEmail');
-  const sendLoginOtpBtn = document.getElementById('sendLoginOtpBtn');
-  const loginOtpCodeInput = document.getElementById('loginOtpCodeInput');
-  const resendLoginOtpBtn = document.getElementById('resendLoginOtpBtn');
-  const loginOtpCooldownText = document.getElementById('loginOtpCooldownText');
-
   const regPhoneInput = document.getElementById('regPhone');
-  const verifyOtpInput = document.getElementById('verifyOtpCodeInput');
-  const resendOtpBtn = document.getElementById('resendRegOtpBtn');
-  const otpCooldownText = document.getElementById('regOtpCooldownText');
-
-  let pendingVerificationEmail = '';
-  let pendingOtpLoginEmail = '';
-  let regOtpTimer = null;
-  let loginOtpTimer = null;
 
   window.Validators.bindIndianMobileInput(regPhoneInput, document.getElementById('regPhoneError'));
-  verifyOtpInput?.addEventListener('input', () => {
-    verifyOtpInput.value = window.Validators.sanitizeDigits(verifyOtpInput.value, 6);
-  });
-  loginOtpCodeInput?.addEventListener('input', () => {
-    loginOtpCodeInput.value = window.Validators.sanitizeDigits(loginOtpCodeInput.value, 6);
-  });
 
   function setAuthAlert(message, type = 'error') {
     if (!authAlertBox) return;
@@ -1073,70 +960,17 @@ function initAuthModal() {
     authAlertBox.className = `inline-alert alert-${type}`;
   }
 
-  function startRegOtpCooldown(seconds) {
-    clearInterval(regOtpTimer);
-    if (!resendOtpBtn || !otpCooldownText) return;
-    let remaining = seconds;
-    resendOtpBtn.disabled = true;
-    otpCooldownText.textContent = `Resend in ${remaining}s`;
-
-    regOtpTimer = setInterval(() => {
-      remaining -= 1;
-      if (remaining <= 0) {
-        clearInterval(regOtpTimer);
-        resendOtpBtn.disabled = false;
-        otpCooldownText.textContent = '';
-      } else {
-        otpCooldownText.textContent = `Resend in ${remaining}s`;
-      }
-    }, 1000);
-  }
-
-  function startLoginOtpCooldown(seconds) {
-    clearInterval(loginOtpTimer);
-    if (!resendLoginOtpBtn || !loginOtpCooldownText) return;
-    let remaining = seconds;
-    resendLoginOtpBtn.disabled = true;
-    loginOtpCooldownText.textContent = `Resend in ${remaining}s`;
-
-    loginOtpTimer = setInterval(() => {
-      remaining -= 1;
-      if (remaining <= 0) {
-        clearInterval(loginOtpTimer);
-        resendLoginOtpBtn.disabled = false;
-        loginOtpCooldownText.textContent = '';
-      } else {
-        loginOtpCooldownText.textContent = `Resend in ${remaining}s`;
-      }
-    }, 1000);
-  }
-
-  function resetOtpLoginSteps() {
-    clearInterval(loginOtpTimer);
-    pendingOtpLoginEmail = '';
-    otpLoginEmailStep?.classList.remove('hidden');
-    otpLoginCodeStep?.classList.add('hidden');
-    if (loginOtpCodeInput) loginOtpCodeInput.value = '';
-    if (loginOtpCooldownText) loginOtpCooldownText.textContent = '';
-  }
-
   function showAuthView(view) {
     setAuthAlert('');
-    [formLogin, formOtpLogin, formRegister, formVerifyOtp, formForgot, formReset].forEach((f) => f?.classList.add('hidden'));
+    [formLogin, formRegister, formForgot, formReset].forEach((f) => f?.classList.add('hidden'));
 
-    const showTabs = view === 'login' || view === 'otp-login' || view === 'register';
+    const showTabs = view === 'login' || view === 'register';
     authTabsBar?.classList.toggle('hidden', !showTabs);
     document.getElementById('authTabLogin')?.classList.toggle('active', view === 'login');
-    document.getElementById('authTabOtpLogin')?.classList.toggle('active', view === 'otp-login');
     document.getElementById('authTabRegister')?.classList.toggle('active', view === 'register');
 
     if (view === 'login') formLogin?.classList.remove('hidden');
-    if (view === 'otp-login') {
-      resetOtpLoginSteps();
-      formOtpLogin?.classList.remove('hidden');
-    }
     if (view === 'register') formRegister?.classList.remove('hidden');
-    if (view === 'otp') formVerifyOtp?.classList.remove('hidden');
     if (view === 'forgot') formForgot?.classList.remove('hidden');
     if (view === 'reset') formReset?.classList.remove('hidden');
   }
@@ -1153,8 +987,6 @@ function initAuthModal() {
   window.openAuthModal = openAuth;
 
   function closeAuth() {
-    clearInterval(regOtpTimer);
-    clearInterval(loginOtpTimer);
     authModal?.classList.remove('open');
     authOverlay?.classList.remove('open');
     document.body.classList.remove('modal-open');
@@ -1174,9 +1006,6 @@ function initAuthModal() {
   document.querySelectorAll('.open-login-btn').forEach((b) =>
     b.addEventListener('click', (e) => { e.preventDefault(); openAuth('login'); })
   );
-  document.querySelectorAll('.open-otp-login-btn').forEach((b) =>
-    b.addEventListener('click', (e) => { e.preventDefault(); openAuth('otp-login'); })
-  );
   document.querySelectorAll('.open-register-btn').forEach((b) =>
     b.addEventListener('click', (e) => { e.preventDefault(); openAuth('register'); })
   );
@@ -1192,17 +1021,13 @@ function initAuthModal() {
   );
 
   document.getElementById('authTabLogin')?.addEventListener('click', () => showAuthView('login'));
-  document.getElementById('authTabOtpLogin')?.addEventListener('click', () => showAuthView('otp-login'));
   document.getElementById('authTabRegister')?.addEventListener('click', () => showAuthView('register'));
   closeAuthBtn?.addEventListener('click', closeAuth);
   authOverlay?.addEventListener('click', closeAuth);
 
-  document.getElementById('switchToOtpLoginLink')?.addEventListener('click', (e) => { e.preventDefault(); showAuthView('otp-login'); });
-  document.getElementById('switchToPasswordLoginLink')?.addEventListener('click', (e) => { e.preventDefault(); showAuthView('login'); });
   document.getElementById('switchRegisterLink')?.addEventListener('click', (e) => { e.preventDefault(); showAuthView('register'); });
   document.getElementById('switchLoginLink')?.addEventListener('click', (e) => { e.preventDefault(); showAuthView('login'); });
   document.getElementById('openForgotPasswordLink')?.addEventListener('click', (e) => { e.preventDefault(); showAuthView('forgot'); });
-  document.getElementById('backToLoginFromOtp')?.addEventListener('click', (e) => { e.preventDefault(); showAuthView('login'); });
   document.getElementById('backToLoginFromForgot')?.addEventListener('click', (e) => { e.preventDefault(); showAuthView('login'); });
   document.getElementById('backToLoginFromReset')?.addEventListener('click', (e) => { e.preventDefault(); showAuthView('login'); });
 
@@ -1224,86 +1049,6 @@ function initAuthModal() {
     } finally {
       submitBtn.disabled = false;
       submitBtn.textContent = 'Sign In with Password';
-    }
-  });
-
-  async function triggerLoginOtpSend(targetEmail, buttonEl, defaultLabel) {
-    try {
-      if (buttonEl) {
-        buttonEl.disabled = true;
-        buttonEl.textContent = 'Sending OTP...';
-      }
-      setAuthAlert('');
-      const res = await window.ApiClient.requestLoginOtp({ email: targetEmail });
-      pendingOtpLoginEmail = res.email || targetEmail.toLowerCase();
-      document.getElementById('otpLoginTargetEmailText').textContent = pendingOtpLoginEmail;
-      otpLoginEmailStep?.classList.add('hidden');
-      otpLoginCodeStep?.classList.remove('hidden');
-      setAuthAlert(res.message, 'success');
-      startLoginOtpCooldown(res.resendCooldownSeconds || 60);
-    } catch (err) {
-      if (buttonEl === resendLoginOtpBtn) resendLoginOtpBtn.disabled = false;
-      setAuthAlert(err.message || 'Could not send login OTP.');
-    } finally {
-      if (buttonEl && buttonEl !== resendLoginOtpBtn) {
-        buttonEl.disabled = false;
-        buttonEl.textContent = defaultLabel;
-      }
-    }
-  }
-
-  sendLoginOtpBtn?.addEventListener('click', () => {
-    const email = otpLoginEmailInput?.value.trim() || '';
-    if (!email || !email.includes('@')) {
-      setAuthAlert('Please enter a valid registered email address.');
-      return;
-    }
-    triggerLoginOtpSend(email, sendLoginOtpBtn, 'Send Login OTP');
-  });
-
-  resendLoginOtpBtn?.addEventListener('click', () => {
-    if (!pendingOtpLoginEmail) return;
-    triggerLoginOtpSend(pendingOtpLoginEmail, resendLoginOtpBtn, 'Resend OTP');
-  });
-
-  document.getElementById('changeLoginOtpEmailBtn')?.addEventListener('click', (e) => {
-    e.preventDefault();
-    resetOtpLoginSteps();
-    setAuthAlert('');
-  });
-
-  formOtpLogin?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    if (!pendingOtpLoginEmail) {
-      const email = otpLoginEmailInput?.value.trim() || '';
-      if (!email || !email.includes('@')) {
-        setAuthAlert('Please enter your email and click Send Login OTP.');
-        return;
-      }
-      await triggerLoginOtpSend(email, sendLoginOtpBtn, 'Send Login OTP');
-      return;
-    }
-
-    const otp = window.Validators.sanitizeDigits(loginOtpCodeInput?.value || '', 6);
-    if (otp.length !== 6) {
-      setAuthAlert('Please enter the 6-digit login OTP.');
-      return;
-    }
-
-    const submitBtn = document.getElementById('verifyLoginOtpBtn');
-    try {
-      submitBtn.disabled = true;
-      submitBtn.textContent = 'Verifying OTP...';
-      setAuthAlert('');
-      const res = await window.ApiClient.verifyLoginOtp({ email: pendingOtpLoginEmail, otp });
-      formOtpLogin.reset();
-      resetOtpLoginSteps();
-      await completeCustomerSignIn(res);
-    } catch (err) {
-      setAuthAlert(err.message || 'Invalid or expired login OTP.');
-    } finally {
-      submitBtn.disabled = false;
-      submitBtn.textContent = 'Verify OTP & Sign In';
     }
   });
 
@@ -1355,49 +1100,12 @@ function initAuthModal() {
       showAuthView('login');
       const loginEmailInput = document.getElementById('loginEmail');
       if (loginEmailInput) loginEmailInput.value = res.email || email;
-      setAuthAlert('Account created! Sign in with your email & password, or use the Email OTP button.', 'success');
+      setAuthAlert('Account created! Sign in with your email and password.', 'success');
     } catch (err) {
       setAuthAlert(err.message || 'Registration failed.');
     } finally {
       submitBtn.disabled = false;
       submitBtn.textContent = 'Create Account';
-    }
-  });
-
-  formVerifyOtp?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const otp = window.Validators.sanitizeDigits(verifyOtpInput.value, 6);
-    if (otp.length !== 6) {
-      setAuthAlert('Please enter the 6-digit verification OTP.');
-      return;
-    }
-
-    const submitBtn = document.getElementById('verifyOtpSubmitBtn');
-    try {
-      submitBtn.disabled = true;
-      submitBtn.textContent = 'Verifying...';
-      setAuthAlert('');
-      const res = await window.ApiClient.verifyOtp({ email: pendingVerificationEmail, otp });
-      verifyOtpInput.value = '';
-      await completeCustomerSignIn(res);
-    } catch (err) {
-      setAuthAlert(err.message || 'Invalid or expired OTP.');
-    } finally {
-      submitBtn.disabled = false;
-      submitBtn.textContent = 'Verify Email & Continue';
-    }
-  });
-
-  resendOtpBtn?.addEventListener('click', async () => {
-    if (!pendingVerificationEmail) return;
-    try {
-      resendOtpBtn.disabled = true;
-      const res = await window.ApiClient.resendOtp({ email: pendingVerificationEmail });
-      setAuthAlert(res.message, 'success');
-      startRegOtpCooldown(res.resendCooldownSeconds || 60);
-    } catch (err) {
-      resendOtpBtn.disabled = false;
-      setAuthAlert(err.message || 'Could not resend OTP.');
     }
   });
 
@@ -1562,11 +1270,6 @@ async function renderOrdersTab() {
           <span class="order-number">Order #${order.orderNumber}</span>
           <div style="display:flex;gap:6px;align-items:center;">
             <span class="order-status-badge">${order.status}</span>
-            ${
-              order.otpVerificationRequired
-                ? `<button type="button" class="btn-inline-add-addr" onclick="triggerPendingOrderOtp(${order.id})">Verify OTP</button>`
-                : ''
-            }
           </div>
         </div>
         <div class="order-meta">
@@ -1606,19 +1309,6 @@ async function renderOrdersTab() {
     ordersListBody.innerHTML = `<p style="text-align:center;color:#ef4444;">${err.message}</p>`;
   }
 }
-
-window.triggerPendingOrderOtp = async function (orderId) {
-  try {
-    const orders = await window.ApiClient.getOrders();
-    const found = orders.find((o) => o.id === orderId);
-    if (found && openOrderOtpModalFn) {
-      document.getElementById('closeAccountModal')?.click();
-      openOrderOtpModalFn(found);
-    }
-  } catch (err) {
-    window.showToast(err.message || 'Could not load order.', 'error');
-  }
-};
 
 /* ==========================================================================
    Mobile Navigation & Newsletter

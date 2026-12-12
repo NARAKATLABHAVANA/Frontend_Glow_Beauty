@@ -54,7 +54,6 @@
 
           <div id="guestAuthControls" class="user-account-controls">
             <button type="button" class="btn-auth-link btn-auth-login open-login-btn">Login</button>
-            <button type="button" class="btn-auth-link btn-auth-login open-otp-login-btn">Email OTP</button>
             <button type="button" class="btn-auth-link btn-auth-register open-register-btn">Register</button>
           </div>
 
@@ -118,8 +117,7 @@
         </button>
       </div>
       <div id="mobileGuestAuthControls" class="header-actions">
-        <button type="button" class="btn-auth-link btn-auth-login open-login-btn mobile-nav-link">Login with Password</button>
-        <button type="button" class="btn-auth-link btn-auth-login open-otp-login-btn mobile-nav-link">Login with Email OTP</button>
+        <button type="button" class="btn-auth-link btn-auth-login open-login-btn mobile-nav-link">Login to Account</button>
         <button type="button" class="btn-auth-link btn-auth-register open-register-btn mobile-nav-link">Create an Account</button>
       </div>
       <div id="mobileUserAccountControls" class="header-actions hidden">
@@ -165,7 +163,7 @@
                 <span class="hero-perk-icon">✓</span> Smart PIN &amp; Map Delivery
               </div>
               <div class="hero-perk-item">
-                <span class="hero-perk-icon">✓</span> Email OTP Secured Checkout
+                <span class="hero-perk-icon">✓</span> Instant Secured Checkout
               </div>
             </div>
           </div>
@@ -345,8 +343,8 @@
           <div class="trust-item">
             <div class="trust-icon-box">🔒</div>
             <div>
-              <h4>OTP Protected Orders</h4>
-              <p>Email verification for every transaction</p>
+              <h4>Secured Checkout</h4>
+              <p>Safe and instant order confirmation</p>
             </div>
           </div>
         </div>
@@ -411,7 +409,7 @@
         <div class="footer-col">
           <h4>Security &amp; Promise</h4>
           <p style="font-size:0.85rem;color:#a8a29e;line-height:1.55;">
-            Email OTP verification for accounts and checkout, single-use reset tokens, and live order tracking notifications.
+            Encrypted password authentication, single-use reset tokens, and live order tracking notifications.
           </p>
         </div>
       </div>
@@ -485,7 +483,7 @@
         <span id="cartGrandTotalAmount">₹0</span>
       </div>
       <button type="button" id="cartCheckoutBtn" class="btn-checkout">
-        Place Order &amp; Verify OTP
+        Place Order
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <polyline points="9 18 15 12 9 6"></polyline>
         </svg>
@@ -505,15 +503,14 @@
     <div id="wishlistDrawerItems" class="cart-drawer-items"></div>
   </aside>
 
-  <!-- 13. Customer Authentication Modal (Login, Register, OTP, Forgot & Reset Password) -->
+  <!-- 13. Customer Authentication Modal (Login, Register, Forgot & Reset Password) -->
   <div id="authOverlay" class="modal-overlay" aria-hidden="true"></div>
   <div id="authModal" class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="authBrandTitle">
     <div class="auth-modal-header">
       <button type="button" id="closeAuthModal" class="close-modal-btn" aria-label="Close modal">&times;</button>
       <div id="authBrandTitle" class="auth-brand-logo">✦ Glow Beauty</div>
       <div id="authTabsBar" class="auth-tabs" role="tablist">
-        <button id="authTabLogin" class="auth-tab active" role="tab">Password</button>
-        <button id="authTabOtpLogin" class="auth-tab" role="tab">Email OTP</button>
+        <button id="authTabLogin" class="auth-tab active" role="tab">Login</button>
         <button id="authTabRegister" class="auth-tab" role="tab">Register</button>
       </div>
     </div>
@@ -536,59 +533,11 @@
           <a href="#" id="openForgotPasswordLink">Forgot password?</a>
         </div>
         <button type="submit" id="loginSubmitBtn" class="btn-auth-submit">Sign In with Password</button>
-        <p class="auth-switch-text">
-          Prefer passwordless? <a href="#" id="switchToOtpLoginLink">Sign in with Email OTP</a>
-        </p>
         <p class="auth-switch-text" style="margin-top:6px;">
           New to Glow Beauty? <a href="#" id="switchRegisterLink">Create an account</a>
         </p>
         <p class="auth-switch-text" style="margin-top:8px;font-size:0.78rem;">
           Store Administrator? <a href="admin.html">Go to Admin Login</a>
-        </p>
-      </form>
-
-      <!-- Separate Email OTP Login Form -->
-      <form id="otpLoginForm" class="hidden">
-        <div id="otpLoginEmailStep">
-          <div class="otp-info-banner">
-            <div class="otp-badge-title">Passwordless Email OTP Sign-In</div>
-            <p>Enter your registered email address and we will send a 6-digit login OTP.</p>
-          </div>
-          <div class="form-group">
-            <label for="otpLoginEmail" class="form-label">Registered Email Address *</label>
-            <input type="email" id="otpLoginEmail" class="form-input" placeholder="e.g. priya@glow.com" required>
-          </div>
-          <button type="button" id="sendLoginOtpBtn" class="btn-auth-submit">Send Login OTP</button>
-        </div>
-
-        <div id="otpLoginCodeStep" class="hidden">
-          <div class="otp-info-banner">
-            <div class="otp-badge-title">Enter Sign-In OTP</div>
-            <p>Enter the 6-digit OTP sent to <strong id="otpLoginTargetEmailText">your email</strong>.</p>
-          </div>
-          <div class="form-group">
-            <label for="loginOtpCodeInput" class="form-label">6-Digit Login OTP *</label>
-            <input
-              type="text"
-              id="loginOtpCodeInput"
-              class="form-input otp-code-input"
-              inputmode="numeric"
-              maxlength="6"
-              placeholder="000000"
-            >
-          </div>
-          <button type="submit" id="verifyLoginOtpBtn" class="btn-auth-submit">Verify OTP &amp; Sign In</button>
-          <div class="otp-resend-row">
-            <button type="button" id="resendLoginOtpBtn" class="btn-link-inline">Resend OTP</button>
-            <span id="loginOtpCooldownText" class="otp-cooldown-label"></span>
-          </div>
-          <p class="auth-switch-text" style="margin-top:10px;">
-            <a href="#" id="changeLoginOtpEmailBtn">Use a different email</a>
-          </p>
-        </div>
-
-        <p class="auth-switch-text" style="margin-top:10px;">
-          Want to use password? <a href="#" id="switchToPasswordLoginLink">Sign in with Password</a>
         </p>
       </form>
 
@@ -633,34 +582,6 @@
         <p class="auth-switch-text">Already have an account? <a href="#" id="switchLoginLink">Sign In</a></p>
       </form>
 
-      <!-- Email OTP Verification Form -->
-      <form id="verifyOtpForm" class="hidden">
-        <div class="otp-info-banner">
-          <div class="otp-badge-title">Email Verification Required</div>
-          <p>Enter the 6-digit OTP sent to <strong id="otpTargetEmailText">your email</strong>.</p>
-        </div>
-        <div class="form-group">
-          <label for="verifyOtpCodeInput" class="form-label">6-Digit Verification OTP *</label>
-          <input
-            type="text"
-            id="verifyOtpCodeInput"
-            class="form-input otp-code-input"
-            inputmode="numeric"
-            maxlength="6"
-            placeholder="000000"
-            required
-          >
-        </div>
-        <button type="submit" id="verifyOtpSubmitBtn" class="btn-auth-submit">Verify Email &amp; Continue</button>
-        <div class="otp-resend-row">
-          <button type="button" id="resendRegOtpBtn" class="btn-link-inline">Resend OTP</button>
-          <span id="regOtpCooldownText" class="otp-cooldown-label"></span>
-        </div>
-        <p class="auth-switch-text" style="margin-top:12px;">
-          <a href="#" id="backToLoginFromOtp">Back to Login</a>
-        </p>
-      </form>
-
       <!-- Forgot Password Form -->
       <form id="forgotPasswordForm" class="hidden">
         <div class="otp-info-banner">
@@ -700,42 +621,17 @@
     </div>
   </div>
 
-  <!-- 14. Order Confirmation & OTP Modal -->
+  <!-- 14. Order Confirmation Receipt Modal -->
   <div id="orderConfirmOverlay" class="modal-overlay" aria-hidden="true"></div>
   <div id="orderConfirmModal" class="auth-modal order-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="orderConfirmTitle">
     <div class="auth-modal-header">
       <button type="button" id="closeOrderConfirmModal" class="close-modal-btn" aria-label="Close modal">&times;</button>
-      <div id="orderConfirmTitle" class="auth-brand-logo">Confirm Your Order</div>
+      <div id="orderConfirmTitle" class="auth-brand-logo">Order Confirmed!</div>
     </div>
 
     <div class="auth-modal-body">
       <div id="orderConfirmAlert" class="inline-alert hidden" role="alert"></div>
-
-      <form id="orderOtpForm">
-        <div class="otp-info-banner">
-          <div class="otp-badge-title">Order #<span id="pendingOrderNumberText"></span></div>
-          <p>We sent a 6-digit order confirmation OTP to your registered email. Total Payable: <strong id="pendingOrderTotalText"></strong></p>
-        </div>
-        <div class="form-group">
-          <label for="orderOtpCodeInput" class="form-label">Enter 6-Digit Order OTP *</label>
-          <input
-            type="text"
-            id="orderOtpCodeInput"
-            class="form-input otp-code-input"
-            inputmode="numeric"
-            maxlength="6"
-            placeholder="000000"
-            required
-          >
-        </div>
-        <button type="submit" id="verifyOrderOtpBtn" class="btn-auth-submit">Verify OTP &amp; Confirm Order</button>
-        <div class="otp-resend-row">
-          <button type="button" id="resendOrderOtpBtn" class="btn-link-inline">Resend Order OTP</button>
-          <span id="orderOtpCooldownText" class="otp-cooldown-label"></span>
-        </div>
-      </form>
-
-      <div id="orderConfirmedReceipt" class="hidden"></div>
+      <div id="orderConfirmedReceipt"></div>
     </div>
   </div>
 

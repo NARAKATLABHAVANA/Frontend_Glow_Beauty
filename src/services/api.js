@@ -124,11 +124,7 @@ const ApiClient = {
 
   /* ---- Customer & Admin Auth ---- */
   register(payload) { return this.request('/auth/register', { method: 'POST', body: JSON.stringify(payload) }); },
-  verifyOtp(payload) { return this.request('/auth/verify-otp', { method: 'POST', body: JSON.stringify(payload) }); },
-  resendOtp(payload) { return this.request('/auth/resend-otp', { method: 'POST', body: JSON.stringify(payload) }); },
   login(payload) { return this.request('/auth/login', { method: 'POST', body: JSON.stringify(payload) }); },
-  requestLoginOtp(payload) { return this.request('/auth/login-otp/request', { method: 'POST', body: JSON.stringify(payload) }); },
-  verifyLoginOtp(payload) { return this.request('/auth/login-otp/verify', { method: 'POST', body: JSON.stringify(payload) }); },
   adminLogin(payload) { return this.request('/auth/admin/login', { method: 'POST', body: JSON.stringify(payload) }); },
   forgotPassword(payload) { return this.request('/auth/forgot-password', { method: 'POST', body: JSON.stringify(payload) }); },
   resetPassword(payload) { return this.request('/auth/reset-password', { method: 'POST', body: JSON.stringify(payload) }); },
@@ -162,10 +158,6 @@ const ApiClient = {
   reverseGeocode(lat, lon) { return this.request(`/location/reverse?lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}`); },
 
   checkout(payload) { return this.request('/orders/checkout', { method: 'POST', body: JSON.stringify(payload) }); },
-  verifyOrderOtp(orderId, otp) {
-    return this.request(`/orders/${encodeURIComponent(orderId)}/verify-otp`, { method: 'POST', body: JSON.stringify({ otp }) });
-  },
-  resendOrderOtp(orderId) { return this.request(`/orders/${encodeURIComponent(orderId)}/resend-otp`, { method: 'POST' }); },
   getOrders() { return this.request('/orders'); },
 
   subscribeNewsletter(email) {
